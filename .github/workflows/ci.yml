@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python-core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pytest
+      - name: Run tests
+        run: pytest -v
+
+  # Phase 7: add a rust-tests job (cargo test) once rust-core has real code
+  # Phase 9: add an api-tests job once the FastAPI app has real routes
+  # Phase 10: add a frontend-build job (npm ci && npm run build) once
+  #           the frontend is a real Vite app

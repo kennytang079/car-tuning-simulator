@@ -1,0 +1,44 @@
+# Example vehicle configuration.
+#
+# STATUS: engine section is consumed today (Phase 1). Remaining sections
+# are placeholders describing the shape data will take once the
+# corresponding model (drivetrain/tires/suspension/aero/brakes) exists,
+# so vehicle configs don't need to be redesigned each phase.
+
+name: "Example Sports Car"
+mass_kg: 1450
+
+engine:
+  name: "2.0L Turbo I4 (example)"
+  torque_curve_nm:
+    - [1000, 150]
+    - [2000, 280]
+    - [3000, 350]
+    - [4000, 380]
+    - [5000, 370]
+    - [6000, 330]
+    - [6500, 300]
+  redline_rpm: 6800
+  idle_rpm: 850
+
+# --- placeholders for later phases ---
+
+drivetrain:      # Phase 2
+  gear_ratios: [3.5, 2.1, 1.4, 1.0, 0.8]
+  final_drive: 3.9
+  drivetrain_efficiency: 0.9
+  wheel_radius_m: 0.33
+
+tires:           # Phase 3
+  peak_grip_coefficient: 1.05
+
+suspension:      # Phase 3
+  spring_rate_n_per_mm: 35
+  static_camber_deg: -1.5
+
+brakes:          # Phase 4
+  bias_front_fraction: 0.62
+
+aero:            # Phase 5
+  drag_coefficient: 0.32
+  frontal_area_m2: 2.1
