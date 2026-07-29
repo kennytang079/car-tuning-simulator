@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import argparse
 
-from simulator.models.engine import EXAMPLE_ENGINE, TuningState, boosted_torque_at
+from simulator.models.engine import engine, TuningState, boosted_torque_at
 from simulator.risk.scoring import build_risk_report
 
 
@@ -24,13 +24,13 @@ def cmd_engine(args: argparse.Namespace) -> None:
         ignition_timing_advance_deg=args.timing,
     )
 
-    print(f"Engine: {EXAMPLE_ENGINE.name}")
+    print(f"Engine: {engine.name}")
     print(f"Tune: boost={tune.boost_psi} psi, AFR={tune.afr}, "
           f"timing={tune.ignition_timing_advance_deg} deg\n")
 
     print(f"{'RPM':>6} {'Torque (Nm)':>14} {'Power (kW)':>12}")
-    for rpm, _ in EXAMPLE_ENGINE.torque_curve_nm:
-        torque = boosted_torque_at(EXAMPLE_ENGINE, tune, rpm)
+    for rpm, _ in engine.torque_curve_nm:
+        torque = boosted_torque_at(engine, tune, rpm)
         omega = rpm * 2 * 3.14159265 / 60.0
         power_kw = torque * omega / 1000.0
         print(f"{rpm:>6.0f} {torque:>14.1f} {power_kw:>12.1f}")

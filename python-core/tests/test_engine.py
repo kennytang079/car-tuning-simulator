@@ -1,7 +1,7 @@
 import pytest
 
 from simulator.models.engine import (
-    EXAMPLE_ENGINE,
+    engine,
     TuningState,
     boosted_torque_at,
     detonation_risk,
@@ -10,34 +10,34 @@ from simulator.models.engine import (
 
 def test_torque_at_known_point():
     # 3000 rpm is an exact reference point in EXAMPLE_ENGINE's curve
-    assert EXAMPLE_ENGINE.torque_at(3000) == pytest.approx(350, rel=1e-6)
+    assert engine.torque_at(3000) == pytest.approx(350, rel=1e-6)
 
 
 def test_torque_at_clamps_below_idle():
     # Below idle should clamp to idle RPM's interpolated torque, not
     # extrapolate off the curve
-    below_idle_torque = EXAMPLE_ENGINE.torque_at(100)
-    at_idle_torque = EXAMPLE_ENGINE.torque_at(EXAMPLE_ENGINE.idle_rpm)
+    below_idle_torque = engine.torque_at(100)
+    at_idle_torque = engine.torque_at(engine.idle_rpm)
     assert below_idle_torque == pytest.approx(at_idle_torque)
 
 
 def test_torque_at_clamps_above_redline():
-    above_redline_torque = EXAMPLE_ENGINE.torque_at(9000)
-    at_redline_torque = EXAMPLE_ENGINE.torque_at(EXAMPLE_ENGINE.redline_rpm)
+    above_redline_torque = engine.torque_at(9000)
+    at_redline_torque = engine.torque_at(engine.redline_rpm)
     assert above_redline_torque == pytest.approx(at_redline_torque)
 
 
 def test_power_increases_then_the_curve_is_positive():
     # Sanity check: power should be positive everywhere in range
-    for rpm, _ in EXAMPLE_ENGINE.torque_curve_nm:
-        assert EXAMPLE_ENGINE.power_at(rpm) > 0
+    for rpm, _ in engine.torque_curve_nm:
+        assert engine.power_at(rpm) > 0
 
 
 def test_boost_increases_torque():
     tune_stock = TuningState(boost_psi=0.0)
     tune_boosted = TuningState(boost_psi=10.0)
-    stock_torque = boosted_torque_at(EXAMPLE_ENGINE, tune_stock, 4000)
-    boosted_torque = boosted_torque_at(EXAMPLE_ENGINE, tune_boosted, 4000)
+    stock_torque = boosted_torque_at(engine, tune_stock, 4000)
+    boosted_torque = boosted_torque_at(engine, tune_boosted, 4000)
     assert boosted_torque > stock_torque
 
 

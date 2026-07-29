@@ -9,10 +9,13 @@ class EngineSpec:
     idle_rpm: float
 
     def torque_at(self, rpm):
-        if rpm < self.idle_rpm:
-            rpm = self.idle_rpm
-        elif rpm > self.redline_rpm:
-            rpm = self.redline_rpm
+        lowest_rpm = self.torque_curve_nm[0][0]
+        highest_rpm = self.torque_curve_nm[-1][0]
+
+        if rpm < lowest_rpm:
+            rpm = lowest_rpm
+        elif rpm > highest_rpm:
+            rpm = highest_rpm
     
         (low_rpm, low_torque), (high_rpm, high_torque) = find_bracket(rpm,self.torque_curve_nm)
         fraction = (rpm - low_rpm) / (high_rpm - low_rpm)
@@ -49,14 +52,19 @@ def find_bracket(target_rpm, points):
         
 
 engine = EngineSpec(
-    name="Test Engine",
-    torque_curve_nm=[(1000, 150), (2000, 280), (3000, 350), (4000, 380), (5000, 370)],
-    redline_rpm=5000,
-    idle_rpm=1000,
+    name="2.0L V4",
+    torque_curve_nm=[
+        (1000, 150),
+        (2000, 280),
+        (3000, 350),
+        (4000, 380),
+        (5000, 370),
+        (6000, 330),
+        (6500, 300),
+    ],
+    redline_rpm=6800,
+    idle_rpm=850,
 )
 
-safe = TuningState(boost_psi=0, afr=13.0, ignition_timing_advance_deg=0)
-risky = TuningState(boost_psi=18, afr=15.5, ignition_timing_advance_deg=14)
-print(detonation_risk(safe))
-print(detonation_risk(risky))
+
 
