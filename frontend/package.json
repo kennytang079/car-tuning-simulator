@@ -2,8 +2,6 @@
   "name": "car-tuning-dashboard",
   "private": true,
   "version": "0.1.0",
-  "description": "React + TypeScript dashboard for the car tuning simulator (Phase 10, not yet scaffolded with a build tool)",
-  "scripts": {
-    "dev": "echo 'Phase 10: run `npm create vite@latest . -- --template react-ts` here first'"
-  }
+  "description": "Browser dashboard for the car tuning simulator",
+  "type": "module"
 }

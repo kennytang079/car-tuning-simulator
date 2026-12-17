@@ -7,26 +7,27 @@ commit history is itself part of the resume story.
 ## Phase 0 — Foundations (this scaffold)
 - [x] Repo structure
 - [x] README, architecture doc, roadmap
-- [ ] Set up virtualenv + requirements.txt
-- [ ] Set up pytest + CI skeleton (lint + test on push)
+- [x] Document virtualenv setup and provide requirements.txt
+- [x] Run pytest in CI on pushes and pull requests targeting main
 
 ## Phase 1 — Engine model (Python)
-- [ ] `models/engine.py`: torque curve as a function of RPM (interpolated
+- [x] `models/engine.py`: torque curve as a function of RPM (interpolated
       from a data table), naturally aspirated baseline
-- [ ] Add forced induction: boost pressure -> torque multiplier, with a
+- [x] Add forced induction: boost pressure -> torque multiplier, with a
       simple knock/detonation risk function (AFR + boost + timing)
-- [ ] Unit tests: known torque curve shapes, boundary conditions (idle,
-      redline)
-- [ ] CLI entry point: `python -m simulator engine --boost 8 --afr 12.5`
-      prints a torque/HP curve and a risk flag
+- [x] Unit tests for known torque points and torque clamping
+- [x] CLI entry point `python -m simulator engine --boost 8 --afr 12.5`
+      prints torque, power in kW, and risk flags
 
 **Learning goal:** naturally aspirated vs. forced induction power curves,
 why lean AFR + high boost = detonation risk.
 
 ## Phase 2 — Drivetrain + straight-line performance
-- [ ] `models/drivetrain.py`: gear ratios, final drive, wheel torque
-- [ ] `scenarios/acceleration.py`: integrate F = ma over time using engine
+- [x] `models/drivetrain.py` converts speed to RPM and engine torque to wheel force
+- [x] `scenarios/acceleration.py` integrates F = ma over time using engine
       torque curve, tire grip limit, aero drag -> produces 0-60, 1/4 mile
+- [x] Check the integrator against the closed-form constant-acceleration case
+- [x] Run the scenario from the CLI with per-step CSV telemetry
 - [ ] Tests against a rough real-world reference car (e.g. published 0-60)
       to sanity check the model, with documented tolerance
 
@@ -34,6 +35,7 @@ why lean AFR + high boost = detonation risk.
 power-limited top speed.
 
 ## Phase 3 — Tires + suspension + cornering
+- [x] Constant-radius skidpad using load-sensitive tire grip and chassis load transfer
 - [ ] `models/tires.py`: simplified Pacejka "magic formula" slip-angle vs.
       lateral force curve
 - [ ] `models/suspension.py`: spring rate, damping, camber -> effective
@@ -45,14 +47,15 @@ power-limited top speed.
 **Learning goal:** slip angles, understeer vs. oversteer, load transfer.
 
 ## Phase 4 — Brakes + braking scenario
+- [x] Single-stop speed and distance with fixed bias, axle load transfer, and drag
 - [ ] `models/brakes.py`: brake torque, bias front/rear, fade under heat
 - [ ] `scenarios/braking.py`: 60-0 distance, brake bias lockup risk under
       wet/dry conditions
 
 ## Phase 5 — Aero
-- [ ] `models/aero.py`: drag coefficient, downforce vs. speed, balance
-      front/rear
-- [ ] Integrate into acceleration (drag) and cornering (downforce) scenarios
+- [x] `models/aero.py`: speed-dependent drag and downforce with an induced drag penalty
+- [x] Integrate aero into acceleration, braking, cornering, lap and race tuning
+- [ ] Model front/rear aero balance
 
 ## Phase 6 — Risk engine (cross-cutting)
 - [ ] `risk/scoring.py`: aggregate risk from all subsystems into a single
@@ -73,6 +76,7 @@ tool, not just a number generator.
       Phases 1-6 are solid, not before
 
 ## Phase 8 — Recommendation engine
+- [x] Search per-circuit setups and validate finalists with selectable pit windows
 - [ ] `recommend/search.py`: given a goal ("minimize lap time" /
       "maximize safety margin"), grid or gradient search over the safe
       parameter space
@@ -80,15 +84,16 @@ tool, not just a number generator.
       detonation risk above threshold)
 
 ## Phase 9 — API layer (FastAPI)
-- [ ] `/simulate` endpoint: takes vehicle + tuning params, returns
+- [x] `/simulate` endpoint: takes vehicle + tuning params, returns
       performance + risk report
 - [ ] `/recommend` endpoint
 - [ ] Persist run history (SQLite to start)
 
-## Phase 10 — Frontend dashboard (React + TS)
-- [ ] Form for tuning parameters
-- [ ] Charts: torque curve, risk gauges, before/after comparison
-- [ ] Call the API, render results
+## Phase 10 — Frontend dashboard
+- [x] Form for car weight, vehicle specs, and tuning parameters
+- [x] Charts for speed, longitudinal acceleration, engine torque, and power
+- [x] Call the Python API and compare the result with the preset
+- [x] Compare braking and cornering telemetry in the pit wall workspace
 
 ## Phase 11 — Polish for resume
 - [ ] Architecture diagram (docs/ARCHITECTURE.md already has a text version

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from simulator.models.engine import EngineSpec, TuningState, detonation_risk
+from simulator.models.engine import TuningState, detonation_risk
 
 
 @dataclass
@@ -46,7 +46,7 @@ def assess_engine_risk(tune: TuningState) -> list[RiskItem]:
             RiskItem(
                 subsystem="engine",
                 description=(
-                    f"Detonation/knock risk estimated at {score:.0%} given "
+                    f"Detonation/knock severity index is {score:.0%} given "
                     f"{tune.boost_psi:.1f} psi boost, AFR {tune.afr:.1f}, "
                     f"{tune.ignition_timing_advance_deg:.1f} deg timing advance."
                 ),

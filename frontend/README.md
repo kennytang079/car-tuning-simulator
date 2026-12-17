@@ -1,20 +1,13 @@
-# frontend
+# Tuning dashboard
 
-**Status: Phase 10 (not started).**
+The dashboard is served by the FastAPI application. Follow the
+[project setup](../README.md#run-the-dashboard) to start it.
 
-This directory intentionally does not yet contain a real Vite/React app --
-scaffold it for real when Phase 9 (API) has at least `/simulate` working,
-so the frontend has something real to call instead of being built against
-imagined response shapes.
+The form starts with the example vehicle preset. A simulation request
+runs the Python core and returns a flying lap, both straight-line traces,
+an engine curve, a braking trace, and a corner-radius sweep. The paired
+charts share a cursor, and the preset
+trace stays available as a comparison when you change the car's specs.
 
-## Plan when this phase starts
-
-1. `npm create vite@latest . -- --template react-ts`
-2. Pages: tuning form (`pages/TunePage.tsx`), results dashboard
-   (`pages/ResultsPage.tsx`)
-3. Components: `TorqueCurveChart`, `RiskGauge`, `ComparisonTable`
-   (before/after tune)
-4. Fetch results from the FastAPI `/simulate` endpoint; render charts
-   with a lightweight library (e.g. Recharts)
-5. Keep state simple (React state / context) -- no need for Redux at
-   this project's scale
+The dashboard uses browser JavaScript and Canvas and requires no build
+step.

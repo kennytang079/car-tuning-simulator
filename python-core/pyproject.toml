@@ -5,6 +5,7 @@ description = "Physics-based sports car tuning simulator and risk analyzer"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26",
+    "PyYAML>=6.0",
 ]
 
 [project.optional-dependencies]

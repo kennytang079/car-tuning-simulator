@@ -35,7 +35,7 @@ car-tuning-simulator/
 │   └── tests/
 ├── rust-core/           # PyO3 extension: fast ODE integration loop
 ├── api/                 # FastAPI service exposing simulation as REST
-├── frontend/             # React + TypeScript tuning dashboard
+├── frontend/             # Browser-based tuning dashboard
 ├── data/                 # vehicle presets, track definitions, schemas
 ├── docs/                 # architecture, roadmap, physics references
 └── .github/workflows/    # CI (lint, test, build)
@@ -43,13 +43,47 @@ car-tuning-simulator/
 
 ## Status
 
-Scaffold stage. See ROADMAP.md for what's implemented vs. planned.
+The Python CLI runs an engine torque and power sweep and a full-throttle
+quarter mile, with an option to continue for a top-speed test. It prints
+an engine knock severity index and can export acceleration telemetry to
+CSV. The dashboard also runs fixed-bias braking, steady-state cornering,
+and a full flying lap with editable vehicle specs and interactive charts. See the [tuning walkthrough](docs/TUNING.md)
+for controlled comparisons, [architecture](docs/ARCHITECTURE.md) for the
+model flow, and the [roadmap](docs/ROADMAP.md) for the remaining scenarios.
 
-## Getting started (Python core only, for now)
+## Run the dashboard
+
+From the repository root with the virtual environment active, install the
+Python dependencies and start the local dashboard.
+
+```bash
+python -m pip install -r python-core/requirements.txt -r api/requirements.txt
+python -m uvicorn api.app.main:app --app-dir python-core --host 127.0.0.1 --port 8765
+```
+
+Open the [pit wall dashboard](http://127.0.0.1:8765). Edit the car weight,
+tire grip, brake bias, or other specs and select **Run simulations**.
+The dashed preset trace lets you compare your changes. Switch between
+**Race**, **Lap**, **Braking**, **Cornering**, **Quarter mile**, **Top speed**,
+and **Engine**. **Race** uses 2025 qualifying telemetry at Silverstone,
+Monza, and Suzuka, with estimated rivals on Switchback GP. It starts from
+a grid and models passes, tire wear, and pit stops. The race view highlights
+the biggest time-loss zones and tests one setup change at a time. Use
+**Auto-tune four circuits** to compare the starting races with the best
+setup, downforce, and pit plan found for each track. The tuner applies
+the setup that gets closest on a circuit with recorded telemetry. In **Lap**,
+click the track or scrub by distance to inspect
+braking zones, corners, and acceleration. Pin a lap to use a tuned setup
+as the reference for the next run.
+
+## Getting started with the Python CLI
 
 ```bash
 cd python-core
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 pytest
+python -m simulator engine --boost 8 --afr 12.5
+python -m simulator acceleration --boost 8 --afr 12.5 --trace run.csv
+python -m simulator acceleration --boost 4 --afr 12.5 --top-speed
 ```

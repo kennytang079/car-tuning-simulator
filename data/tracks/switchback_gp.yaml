@@ -1,0 +1,14 @@
+# Fictional circuit. Waypoints define tangents and fillet radii in meters.
+name: Switchback GP
+waypoints:
+  - [350, 0, 0]       # Start/finish on the main straight
+  - [960, 0, 70]
+  - [1100, 230, 78]
+  - [910, 435, 100]
+  - [625, 390, 47]
+  - [690, 190, 37]
+  - [505, 215, 37]
+  - [435, 525, 55]
+  - [100, 560, 87]
+  - [-105, 292, 75]
+  - [-95, 0, 51]

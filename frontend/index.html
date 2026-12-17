@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e13">
+  <title>Car Tuning Simulator</title>
+  <link rel="stylesheet" href="/assets/dashboard.css">
+  <script type="module" src="/assets/dashboard.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Car Tuning Simulator</a>
+      <span id="vehicle-name" class="vehicle-name">Example Sports Car</span>
+    </div>
+  </header>
+  <main class="workspace">
+    <div class="page-heading">
+      <div>
+        <h1>Pit wall<span aria-hidden="true"> /</span></h1>
+        <p>Compare vehicle setups and inspect the simulation traces.</p>
+      </div>
+      <div class="view-group" role="group" aria-label="Simulation view">
+        <button data-view="race" type="button" aria-pressed="true">Race</button>
+        <button data-view="lap" type="button" aria-pressed="false">Lap</button>
+        <button data-view="braking" type="button" aria-pressed="false">Braking</button>
+        <button data-view="cornering" type="button" aria-pressed="false">Cornering</button>
+        <button data-view="quarter" type="button" aria-pressed="false">Quarter mile</button>
+        <button data-view="extended" type="button" aria-pressed="false">Top speed</button>
+        <button data-view="engine" type="button" aria-pressed="false">Engine</button>
+      </div>
+    </div>
+    <div class="layout">
+      <aside class="setup panel" aria-labelledby="setup-heading">
+        <div class="setup-heading">
+          <h2 id="setup-heading">Vehicle setup</h2>
+          <button type="button" class="text-button" id="reset" disabled>Reset</button>
+        </div>
+        <form id="setup-form">
+          <fieldset id="setup-fields" disabled>
+            <legend class="sr-only">Vehicle setup parameters</legend>
+            <div class="field-grid">
+              <label class="field">Car weight <span class="input-wrap"><input name="mass_kg" type="number" min="1" step="any" required><span>kg</span></span></label>
+              <label class="field">Tire grip <span class="input-wrap"><input name="grip" type="number" min="0.01" step="any" required><span>μ</span></span></label>
+              <label class="field">Front brake bias <span class="input-wrap"><input name="brake_bias_pct" type="number" min="0" max="100" step="any" required><span>%</span></span></label>
+              <label class="field">Brake entry <span class="input-wrap"><input name="brake_entry_mph" type="number" min="1" max="300" step="any" required><span>mph</span></span></label>
+              <div class="bias-distribution full">
+                <div><span id="front-bias-value">62% front</span><span id="rear-bias-value">38% rear</span></div>
+                <div class="bias-track" aria-hidden="true"><span id="bias-fill"></span></div>
+              </div>
+              <label class="field">Corner radius <span class="input-wrap"><input name="corner_radius_m" type="number" min="5" max="500" step="any" required><span>m</span></span></label>
+              <label class="field">Boost <span class="input-wrap"><input name="boost_psi" type="number" min="0" step="any" required><span>psi</span></span></label>
+            </div>
+            <details class="spec-group">
+              <summary>Engine &amp; fuel</summary>
+              <div class="field-grid">
+                <label class="field">Air–fuel ratio <span class="input-wrap"><input name="afr" type="number" min="0.01" step="any" required><span>AFR</span></span></label>
+                <label class="field">Timing advance <span class="input-wrap"><input name="timing_deg" type="number" step="any" required><span>°</span></span></label>
+                <label class="field">Launch speed <span class="input-wrap"><input name="launch_rpm" type="number" min="1" step="any" required><span>rpm</span></span></label>
+                <label class="field">Redline <span class="input-wrap"><input name="redline_rpm" type="number" min="1" step="any" required><span>rpm</span></span></label>
+                <label class="field full">Torque curve <textarea name="torque_curve_nm" rows="5" required aria-describedby="torque-format" spellcheck="false"></textarea></label>
+                <p class="field-note full" id="torque-format">One RPM, Nm pair per line</p>
+              </div>
+            </details>
+            <details class="spec-group">
+              <summary>Drivetrain &amp; aero</summary>
+              <div class="field-grid">
+                <label class="field full">Final drive <span class="input-wrap"><input name="final_drive" type="number" min="0.01" step="any" required><span>×</span></span></label>
+                <label class="field full">Gear ratios <input name="gear_ratios" type="text" required aria-describedby="gear-format" spellcheck="false"></label>
+                <p class="field-note full" id="gear-format">Comma-separated, first gear to last</p>
+                <label class="field">Wheel radius <span class="input-wrap"><input name="wheel_radius_m" type="number" min="0.01" step="any" required><span>m</span></span></label>
+                <label class="field">Efficiency <span class="input-wrap"><input name="drivetrain_efficiency" type="number" min="0.01" max="1" step="any" required><span>0–1</span></span></label>
+                <label class="field">Driven weight <span class="input-wrap"><input name="driven_weight_fraction" type="number" min="0.01" max="1" step="any" required><span>0–1</span></span></label>
+                <label class="field">Base drag <span class="input-wrap"><input name="drag_coefficient" type="number" min="0" step="any" required><span>Cᴅ</span></span></label>
+                <label class="field">Downforce coefficient <span class="input-wrap"><input name="downforce_coefficient" type="number" min="0" max="6" step="any" required><span>|Cʟ|</span></span></label>
+                <label class="field full">Frontal area <span class="input-wrap"><input name="frontal_area_m2" type="number" min="0.01" step="any" required><span>m²</span></span></label>
+              </div>
+            </details>
+          </fieldset>
+          <p id="error" role="alert" class="error" hidden></p>
+          <button id="run" class="run-button" type="submit" disabled>Run simulations <span aria-hidden="true">→</span></button>
+          <p id="run-status" class="field-note" role="status">Loading preset…</p>
+        </form>
+      </aside>
+      <section class="results" aria-labelledby="results-heading">
+        <h2 class="sr-only" id="results-heading">Simulation results</h2>
+        <dl class="metrics" id="run-metrics" hidden>
+          <div class="metric panel"><dt>Lap time</dt><dd><strong>—</strong> <span></span></dd><dd class="metric-detail"></dd></div>
+          <div class="metric panel"><dt>Reference lap</dt><dd><strong>—</strong> <span></span></dd><dd class="metric-detail"></dd></div>
+          <div class="metric panel"><dt>Lap delta</dt><dd><strong>—</strong> <span>s</span></dd><dd class="metric-detail"></dd></div>
+          <div class="metric panel"><dt>Peak speed</dt><dd><strong>—</strong> <span>mph</span></dd><dd class="metric-detail"></dd></div>
+        </dl>
+        <section class="telemetry panel" id="simulation-telemetry" aria-labelledby="telemetry-heading" hidden>
+          <div class="telemetry-head">
+            <div>
+              <h2 id="telemetry-heading">Lap telemetry</h2>
+              <p id="view-description">Track activity, speed trace, and time gained or lost</p>
+            </div>
+          </div>
+          <div class="comparison">
+            <span class="legend-line">Current setup</span>
+            <label class="legend-line baseline"><input id="baseline" type="checkbox" checked> <span id="baseline-label">Preset</span></label>
+            <span id="run-specs"></span>
+          </div>
+          <div class="charts" id="telemetry-charts">
+            <figure id="lap-map" class="lap-map" hidden>
+              <figcaption id="track-caption">Track map <span id="track-name"></span></figcaption>
+              <canvas id="track-map" role="img" aria-labelledby="track-caption" aria-describedby="track-legend sample-readout"></canvas>
+              <ul id="track-legend" class="track-legend" aria-label="Track activity">
+                <li class="phase-accelerating">Accelerating</li>
+                <li class="phase-braking">Braking</li>
+                <li class="phase-cornering">Cornering</li>
+                <li class="phase-coasting">Coasting</li>
+              </ul>
+            </figure>
+            <figure class="primary-chart">
+              <figcaption id="first-plot-title">Speed <span>mph</span></figcaption>
+              <canvas id="first-plot" role="img" aria-labelledby="first-plot-title" aria-describedby="sample-readout"></canvas>
+            </figure>
+            <figure class="secondary-chart">
+              <figcaption id="second-plot-title">Cumulative time delta <span>s</span></figcaption>
+              <canvas id="second-plot" role="img" aria-labelledby="second-plot-title" aria-describedby="sample-readout"></canvas>
+              <p id="lap-delta-empty" class="field-note delta-empty" hidden>Complete two timed laps to compare the delta.</p>
+            </figure>
+          </div>
+          <div class="inspection">
+            <div class="inspection-line">
+              <label for="cursor" id="cursor-label">Inspect time</label>
+              <output id="sample-readout" for="cursor">Run the simulation to inspect a point.</output>
+            </div>
+            <input id="cursor" type="range" min="0" max="1" step="any" value="0" disabled>
+          </div>
+          <section id="lap-sectors" class="lap-sectors" aria-labelledby="sectors-heading" hidden>
+            <div class="sector-heading">
+              <h3 id="sectors-heading">Sector times (s)</h3>
+              <div class="reference-actions">
+                <button id="pin-lap" class="text-button" type="button">Pin current lap</button>
+                <button id="clear-lap" class="text-button" type="button" hidden>Use preset</button>
+              </div>
+            </div>
+            <table>
+              <thead><tr><th scope="col">Sector</th><th scope="col">Current</th><th scope="col">Reference</th><th scope="col">Delta</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><button class="text-button" type="button" data-sector="0" aria-label="Inspect sector 1">S1</button></th><td>—</td><td>—</td><td>—</td></tr>
+                <tr><th scope="row"><button class="text-button" type="button" data-sector="1" aria-label="Inspect sector 2">S2</button></th><td>—</td><td>—</td><td>—</td></tr>
+                <tr><th scope="row"><button class="text-button" type="button" data-sector="2" aria-label="Inspect sector 3">S3</button></th><td>—</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </section>
+        <footer class="results-note" id="model-note" hidden>Flying lap · Fixed centerline · Level surface</footer>
+        <section id="race-dashboard" class="race-dashboard" aria-labelledby="race-heading">
+          <header class="race-header">
+            <div>
+              <h2 id="race-heading">Four-circuit race</h2>
+              <p id="race-status" role="status">Loading circuit and telemetry data…</p>
+            </div>
+            <div class="race-options">
+              <label class="race-length">Distance
+                <select id="race-laps">
+                  <option value="1">1 lap</option>
+                  <option value="3">3 laps</option>
+                  <option value="5" selected>5 laps</option>
+                  <option value="10">10 laps</option>
+                </select>
+              </label>
+              <label class="race-length">Our pit plan
+                <select id="race-strategy">
+                  <option value="one-stop">One stop</option>
+                  <option value="no-stop">Stay out</option>
+                </select>
+              </label>
+              <label class="race-length">Pit lap
+                <select id="race-pit-lap">
+                  <option value="">Midrace</option>
+                </select>
+              </label>
+            </div>
+          </header>
+          <div id="race-results" hidden>
+            <section class="panel auto-tune" id="auto-tune-panel" aria-labelledby="auto-tune-heading">
+              <div class="auto-tune-head">
+                <div>
+                  <h3 id="auto-tune-heading">Auto tuner</h3>
+                  <p class="field-note" id="auto-tune-status" role="status">Search each circuit, then race the finalists with different pit strategies.</p>
+                </div>
+                <button class="text-button auto-tune-run" type="button" id="run-auto-tune">Auto-tune four circuits</button>
+              </div>
+              <details class="auto-limits">
+                <summary>Search limits</summary>
+                <div class="auto-limits-grid">
+                  <label>Minimum weight (kg)<input id="auto-min-mass" type="number" min="100" max="10000" step="any" value="1050" required></label>
+                  <label>Maximum tire grip<input id="auto-max-grip" type="number" min="0.01" max="5" step="any" value="1.65" required></label>
+                  <label>Maximum boost (psi)<input id="auto-max-boost" type="number" min="0" max="100" step="any" value="14" required></label>
+                  <label>Maximum downforce |Cʟ|<input id="auto-max-downforce" type="number" min="0" max="6" step="any" value="3" required></label>
+                </div>
+                <p class="field-note">Tests final drive, brake bias, and up to 25% less base drag. Downforce adds a quadratic drag penalty.</p>
+              </details>
+              <div id="auto-tune-results" hidden>
+                <div class="view-group" role="group" aria-label="Auto tuner replay">
+                  <button type="button" data-auto-replay="starting" aria-pressed="false">Starting races</button>
+                  <button type="button" data-auto-replay="tuned" aria-pressed="true">Tuned races</button>
+                </div>
+                <div class="race-table-wrap">
+                  <table>
+                    <thead><tr><th scope="col">Circuit</th><th scope="col">|Cʟ|</th><th scope="col">Lap gained</th><th scope="col">Gap to F1</th><th scope="col">Laps back at same clock</th></tr></thead>
+                    <tbody id="auto-tune-rows"></tbody>
+                  </table>
+                </div>
+                <div class="auto-tune-detail">
+                  <div>
+                    <h4 id="auto-tune-circuit"></h4>
+                    <p id="auto-tune-strategy" class="field-note"></p>
+                  </div>
+                  <button class="text-button" type="button" id="load-auto-setup">Load this setup</button>
+                </div>
+                <p id="auto-tune-aero" class="field-note"></p>
+                <ul id="auto-tune-changes" class="auto-tune-changes"></ul>
+                <p id="auto-tune-note" class="field-note"></p>
+              </div>
+            </section>
+            <div id="race-rounds" class="view-group race-rounds" role="group" aria-label="Race circuit"></div>
+            <div class="race-panels">
+              <figure class="panel race-map">
+                <figcaption id="race-track-name">Circuit map</figcaption>
+                <canvas id="race-track" role="img" aria-labelledby="race-track-name" aria-describedby="race-clock-readout"></canvas>
+                <div class="race-transport">
+                  <button id="race-play" class="text-button" type="button">Play ×8</button>
+                  <label for="race-clock">Race clock</label>
+                  <output id="race-clock-readout" for="race-clock" aria-live="off">0:00.000</output>
+                  <input id="race-clock" type="range" min="0" max="1" step="any" value="0">
+                </div>
+                <div class="race-our-state" id="race-our-state" aria-live="off"></div>
+              </figure>
+              <section class="panel race-order" aria-labelledby="race-order-heading">
+                <h3 id="race-order-heading">Race classification</h3>
+                <table>
+                  <thead><tr><th scope="col">Driver</th><th scope="col">Stops</th><th scope="col">Finish / gap</th></tr></thead>
+                  <tbody id="race-standings"></tbody>
+                </table>
+              </section>
+            </div>
+            <details class="panel race-events" open>
+              <summary>Race events</summary>
+              <p id="race-events-label" class="field-note">Upcoming events</p>
+              <ol id="race-events-list"></ol>
+            </details>
+            <div class="race-analysis">
+              <section class="panel" aria-labelledby="loss-heading">
+                <div class="loss-heading">
+                  <h3 id="loss-heading">Where we lose time</h3>
+                  <select id="race-benchmark" aria-label="Compare lap pace with">
+                    <option value="">Fastest F1 lap</option>
+                    <option value="ANT">Antonelli</option>
+                    <option value="VER">Verstappen</option>
+                    <option value="HAM">Hamilton</option>
+                  </select>
+                </div>
+                <p id="race-loss-reference" class="field-note"></p>
+                <ul id="race-loss-zones"></ul>
+              </section>
+              <section class="panel" aria-labelledby="tweaks-heading">
+                <h3 id="tweaks-heading">Setup changes to try</h3>
+                <p class="field-note">Fresh-tire gains, tested one change at a time</p>
+                <ul id="race-tweaks"></ul>
+              </section>
+            </div>
+            <section class="panel all-rounds" aria-labelledby="round-pace-heading">
+              <h3 id="round-pace-heading">Lap pace across all four rounds</h3>
+              <div class="race-table-wrap">
+                <table>
+                  <thead><tr><th scope="col">Circuit</th><th scope="col">Our car</th><th scope="col">Antonelli</th><th scope="col">Verstappen</th><th scope="col">Hamilton</th><th scope="col">Biggest loss</th></tr></thead>
+                  <tbody id="race-comparison"></tbody>
+                </table>
+              </div>
+            </section>
+            <p id="race-sources" class="results-note"></p>
+            <p class="results-note">Modeled grid, traffic, and tire wear · Pit lane and service times are approximations · F1 pace starts from qualifying telemetry</p>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

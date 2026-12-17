@@ -1,35 +1,28 @@
-"""
-Tire model: slip angle -> lateral force (simplified "magic formula").
+"""Load-sensitive peak tire force for the braking and skidpad scenarios."""
 
-STATUS: Phase 3 (not yet implemented).
+from simulator.models.suspension import ChassisSpec
 
-Planned interface:
+REFERENCE_TIRE_LOAD_N = 3500.0
+LOAD_SENSITIVITY_EXPONENT = 0.10
 
-    @dataclass
-    class TireSpec:
-        peak_grip_coefficient: float   # mu, e.g. 1.1 for sticky sport tires
-        stiffness_factor: float        # B in the Pacejka formula
-        shape_factor: float            # C
-        peak_factor: float             # D  (often = mu * normal_load)
-        curvature_factor: float        # E
 
-        def lateral_force(self, slip_angle_deg: float, normal_load_n: float) -> float:
-            '''
-            Simplified Pacejka "magic formula":
-                F_y = D * sin(C * atan(B*slip - E*(B*slip - atan(B*slip))))
-            Returns lateral force in Newtons.
-            '''
+def peak_tire_force(normal_load_n: float, grip_coefficient: float) -> float:
+    """At the reference load, peak force equals the grip coefficient times load."""
+    load_ratio = max(0.0, normal_load_n) / REFERENCE_TIRE_LOAD_N
+    return grip_coefficient * REFERENCE_TIRE_LOAD_N * load_ratio ** (1 - LOAD_SENSITIVITY_EXPONENT)
 
-Notes for implementation:
-- Reference: Pacejka, "Tyre and Vehicle Dynamics" -- cite the specific
-  simplified formula used in a docstring so future-you (or an
-  interviewer) can trace where it came from.
-- Tire temperature and pressure should modulate peak_grip_coefficient in
-  a later iteration -- this is a natural "v2" extension worth calling
-  out explicitly rather than baking in from day one.
-- Uneven camber wear risk (for the risk engine) hooks off of the
-  difference between static camber and the camber that maximizes
-  lateral force for a given normal load.
-"""
 
-# TODO(Phase 3): implement TireSpec per the spec above.
+def peak_lateral_force(normal_load_n: float, grip: float, chassis: ChassisSpec) -> float:
+    """Solve for the four tires' combined capacity with lateral load transfer."""
+    front = chassis.front_weight_fraction
+    low, high = 0.0, normal_load_n * chassis.track_width_m / (2 * chassis.cg_height_m)
+    for _ in range(48):
+        force = (low + high) / 2
+        sides = chassis.lateral_side_loads(normal_load_n, force)
+        available = sum(peak_tire_force(side * fraction, grip) for side in sides
+                        for fraction in (front, 1 - front))
+        if force <= available:
+            low = force
+        else:
+            high = force
+    return low

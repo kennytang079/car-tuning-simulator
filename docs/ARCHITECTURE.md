@@ -1,5 +1,37 @@
 # Architecture
 
+## What runs today
+
+```mermaid
+flowchart LR
+    YAML["Vehicle YAML"] --> Spec["VehicleSpec"]
+    CLI["CLI flags"] --> Tune["TuningState"]
+    Spec --> Engine["Engine curve"]
+    Tune --> Engine
+    Engine --> Drive["Drivetrain"]
+    Drive --> Accel["Acceleration scenario"]
+    Spec -->|"grip, drag, mass"| Accel
+    Accel --> Output["Metrics and telemetry CSV"]
+    Tune --> Risk["Engine knock severity"]
+    Spec -->|"bias, axle load, grip"| Brake["Braking scenario"]
+    Spec -->|"radius, lateral transfer, grip"| Corner["Cornering scenario"]
+    Accel --> API["FastAPI simulation results"]
+    Engine --> API
+    Risk --> API
+    Brake --> API
+    Corner --> API
+    API --> Dashboard["Pit wall dashboard"]
+```
+
+[`vehicle.py`](../python-core/simulator/vehicle.py) reads the preset. The
+physics in [`engine.py`](../python-core/simulator/models/engine.py) and
+[`drivetrain.py`](../python-core/simulator/models/drivetrain.py) can be called
+independently. [`acceleration.py`](../python-core/simulator/scenarios/acceleration.py)
+owns the time loop. The [CLI](../python-core/simulator/__main__.py) applies
+overrides, calls the simulation and the [risk report](../python-core/simulator/risk/scoring.py),
+and formats the output. See the [tuning walkthrough](TUNING.md) to follow
+one time step and rerun the comparisons.
+
 ## Design goals
 
 1. **Separation of concerns.** Physics models, scenario runners, risk
@@ -11,7 +43,7 @@
    (engine, tires, suspension) should be replaceable with a higher-fidelity
    version later without touching the scenario/risk layers.
 
-## Data flow
+## Planned data flow
 
 ```
  Vehicle config (JSON/YAML)        Tuning parameters (user input)
@@ -63,7 +95,9 @@ red flag, not a resume boost; the point is *targeted* optimization.
 A full Pacejka tire model or a CFD-accurate aero model is a PhD topic.
 The goal here is directionally correct, well-documented approximations:
 e.g. a simplified Pacejka "magic formula" for tire slip, a lookup-table
-torque curve for the engine, a linear drag/downforce model for aero. Each
+torque curve for the engine, and an aero model with forces proportional
+to speed squared and an induced drag penalty proportional to the square
+of the downforce coefficient. Each
 model file should have a comment block citing the simplification and what
 a more accurate version would need.
 
